@@ -1,0 +1,557 @@
+[
+  {
+    "id": "iotshield_tab",
+    "type": "tab",
+    "label": "IoTShield",
+    "disabled": false,
+    "info": "Live dashboard for the IoTShield lab. Subscribes to the verified topic and the gateway's decision events."
+  },
+  {
+    "id": "iotshield_broker",
+    "type": "mqtt-broker",
+    "name": "Local lab broker",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "iotshield_ui_base",
+    "type": "ui_base",
+    "theme": {
+      "name": "theme-light",
+      "lightTheme": {
+        "default": "#0f6b54",
+        "baseColor": "#0f6b54",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": true,
+        "reset": false
+      },
+      "darkTheme": {
+        "default": "#097479",
+        "baseColor": "#097479",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+        "edited": false
+      },
+      "customTheme": {
+        "name": "Untitled Theme 1",
+        "default": "#4B7930",
+        "baseColor": "#4B7930",
+        "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+      },
+      "themeState": {
+        "base-color": {
+          "default": "#0094CE",
+          "value": "#0f6b54",
+          "edited": true
+        },
+        "page-titlebar-backgroundColor": {
+          "value": "#0f6b54",
+          "edited": false
+        },
+        "page-backgroundColor": {
+          "value": "#fafafa",
+          "edited": false
+        },
+        "page-sidebar-backgroundColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "group-textColor": {
+          "value": "#1d8a6c",
+          "edited": false
+        },
+        "group-borderColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "group-backgroundColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "widget-textColor": {
+          "value": "#111111",
+          "edited": false
+        },
+        "widget-backgroundColor": {
+          "value": "#0f6b54",
+          "edited": false
+        },
+        "widget-borderColor": {
+          "value": "#ffffff",
+          "edited": false
+        },
+        "base-font": {
+          "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+        }
+      },
+      "angularTheme": {
+        "primary": "indigo",
+        "accents": "blue",
+        "warn": "red",
+        "background": "grey",
+        "palette": "light"
+      }
+    },
+    "site": {
+      "name": "IoTShield",
+      "hideToolbar": "false",
+      "allowSwipe": "false",
+      "lockMenu": "false",
+      "allowTempTheme": "true",
+      "dateFormat": "DD/MM/YYYY",
+      "sendAdditionalLocals": false
+    }
+  },
+  {
+    "id": "iotshield_page",
+    "type": "ui_tab",
+    "name": "IoTShield",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "iotshield_g_live",
+    "type": "ui_group",
+    "name": "Verified telemetry",
+    "tab": "iotshield_page",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "iotshield_g_sec",
+    "type": "ui_group",
+    "name": "Gateway decisions",
+    "tab": "iotshield_page",
+    "order": 2,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "in_verified",
+    "type": "mqtt in",
+    "z": "iotshield_tab",
+    "name": "verified topic",
+    "topic": "iotshield/device001/verified",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "iotshield_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "fn_split"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "iotshield_tab",
+    "name": "split reading",
+    "func": "// Verified message -> temperature, humidity and a \"last reading\" line.\nconst d = msg.payload;\nif (!d || typeof d !== \"object\") { return null; }\nconst t = Number(d.temperature), h = Number(d.humidity);\nif (!Number.isFinite(t) || !Number.isFinite(h)) { return null; }\nconst last = \"#\" + String(d.counter).slice(0, 12) + \"   \" + String(d.device_id).slice(0, 32) +\n             \"   \" + t + \" °C   \" + h + \" %   \" + String(d.timestamp || \"\").slice(0, 25);\nreturn [\n    { payload: t, topic: \"Temperature °C\" },\n    { payload: h, topic: \"Humidity %\" },\n    { payload: last }\n];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 100,
+    "wires": [
+      [
+        "ui_gauge_t",
+        "ui_chart_live"
+      ],
+      [
+        "ui_gauge_h",
+        "ui_chart_live"
+      ],
+      [
+        "ui_text_last"
+      ]
+    ]
+  },
+  {
+    "id": "ui_gauge_t",
+    "type": "ui_gauge",
+    "z": "iotshield_tab",
+    "name": "Temperature",
+    "group": "iotshield_g_live",
+    "order": 1,
+    "width": "6",
+    "height": "4",
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": -10,
+    "max": 50,
+    "colors": [
+      "#2a6fb0",
+      "#1b7a4c",
+      "#c26a12"
+    ],
+    "seg1": "18",
+    "seg2": "30",
+    "diff": false,
+    "className": "",
+    "x": 560,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_h",
+    "type": "ui_gauge",
+    "z": "iotshield_tab",
+    "name": "Humidity",
+    "group": "iotshield_g_live",
+    "order": 2,
+    "width": "6",
+    "height": "4",
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#c26a12",
+      "#1b7a4c",
+      "#2a6fb0"
+    ],
+    "seg1": "30",
+    "seg2": "70",
+    "diff": false,
+    "className": "",
+    "x": 560,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "ui_text_last",
+    "type": "ui_text",
+    "z": "iotshield_tab",
+    "group": "iotshield_g_live",
+    "order": 3,
+    "width": "12",
+    "height": "1",
+    "name": "Last verified reading",
+    "label": "Last verified",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 580,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "ui_chart_live",
+    "type": "ui_chart",
+    "z": "iotshield_tab",
+    "name": "Readings",
+    "group": "iotshield_g_live",
+    "order": 4,
+    "width": "12",
+    "height": "5",
+    "label": "Verified readings",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Waiting for verified messages",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "120",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#2a6fb0",
+      "#c26a12",
+      "#1b7a4c",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22",
+      "#17becf"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 570,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "in_events",
+    "type": "mqtt in",
+    "z": "iotshield_tab",
+    "name": "events topic",
+    "topic": "iotshield/device001/events",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "iotshield_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 320,
+    "wires": [
+      [
+        "fn_count"
+      ]
+    ]
+  },
+  {
+    "id": "fn_count",
+    "type": "function",
+    "z": "iotshield_tab",
+    "name": "count decisions",
+    "func": "// Count gateway decisions in flow context. Events carry reason codes only (no payloads or secrets).\nconst e = msg.payload;\nif (!e || typeof e !== \"object\") { return null; }\nif (e.decision !== \"ACCEPT\" && e.decision !== \"REJECT\") { return null; }\nconst cap = v => String(v === null || v === undefined ? \"\" : v).slice(0, 60);\nlet accepted = flow.get(\"accepted\") || 0, rejected = flow.get(\"rejected\") || 0;\nconst stages = flow.get(\"stages\") || {};\nlet lastLine = null, stageMsg = null;\nif (e.decision === \"ACCEPT\") {\n    accepted += 1; flow.set(\"accepted\", accepted);\n} else {\n    rejected += 1; flow.set(\"rejected\", rejected);\n    const stage = cap(String(e.reason || \"unknown\").split(\".\")[0]) || \"unknown\";\n    stages[stage] = (stages[stage] || 0) + 1; flow.set(\"stages\", stages);\n    lastLine = { payload: cap(e.ts).replace(\"T\", \" \") + \"   \" + cap(e.reason) +\n                          (e.device_id ? \"   \" + cap(e.device_id) : \"\") + (e.counter != null ? \" #\" + cap(e.counter) : \"\") };\n    stageMsg = { topic: stage, payload: stages[stage] };\n}\nconst total = accepted + rejected;\nreturn [\n    { payload: accepted },\n    { payload: rejected },\n    lastLine,\n    stageMsg,\n    { payload: total ? Math.round(100 * rejected / total) + \" %\" : \"0 %\" }\n];",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 320,
+    "wires": [
+      [
+        "ui_text_acc"
+      ],
+      [
+        "ui_text_rej"
+      ],
+      [
+        "ui_text_lastrej"
+      ],
+      [
+        "ui_chart_stage"
+      ],
+      [
+        "ui_text_ratio"
+      ]
+    ]
+  },
+  {
+    "id": "ui_text_acc",
+    "type": "ui_text",
+    "z": "iotshield_tab",
+    "group": "iotshield_g_sec",
+    "order": 1,
+    "width": "4",
+    "height": "1",
+    "name": "Accepted",
+    "label": "Accepted",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 580,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "ui_text_rej",
+    "type": "ui_text",
+    "z": "iotshield_tab",
+    "group": "iotshield_g_sec",
+    "order": 2,
+    "width": "4",
+    "height": "1",
+    "name": "Rejected",
+    "label": "Rejected",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 580,
+    "y": 320,
+    "wires": []
+  },
+  {
+    "id": "ui_text_ratio",
+    "type": "ui_text",
+    "z": "iotshield_tab",
+    "group": "iotshield_g_sec",
+    "order": 3,
+    "width": "4",
+    "height": "1",
+    "name": "Rejected share",
+    "label": "Rejected share",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 590,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "ui_text_lastrej",
+    "type": "ui_text",
+    "z": "iotshield_tab",
+    "group": "iotshield_g_sec",
+    "order": 4,
+    "width": "12",
+    "height": "1",
+    "name": "Last rejection",
+    "label": "Last rejection",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 590,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "ui_chart_stage",
+    "type": "ui_chart",
+    "z": "iotshield_tab",
+    "name": "Rejections by control",
+    "group": "iotshield_g_sec",
+    "order": 5,
+    "width": "12",
+    "height": "5",
+    "label": "Rejections by control (schema, jwt, hmac, replay)",
+    "chartType": "bar",
+    "legend": "false",
+    "xformat": "auto",
+    "interpolate": "linear",
+    "nodata": "No rejections yet",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "",
+    "removeOlder": 1,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#c26a12",
+      "#2a6fb0",
+      "#1b7a4c",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22",
+      "#17becf"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 600,
+    "y": 440,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "ui_btn_reset",
+    "type": "ui_button",
+    "z": "iotshield_tab",
+    "name": "Reset counters",
+    "group": "iotshield_g_sec",
+    "order": 6,
+    "width": "4",
+    "height": "1",
+    "passthru": false,
+    "label": "Reset counters",
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "reset",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "x": 140,
+    "y": 520,
+    "wires": [
+      [
+        "fn_reset"
+      ]
+    ]
+  },
+  {
+    "id": "fn_reset",
+    "type": "function",
+    "z": "iotshield_tab",
+    "name": "reset",
+    "func": "// Clear the counters and the dashboard widgets that show them.\nflow.set(\"accepted\", 0); flow.set(\"rejected\", 0); flow.set(\"stages\", {});\nreturn [ { payload: 0 }, { payload: 0 }, { payload: \"\" }, { payload: [] }, { payload: \"0 %\" } ];",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 520,
+    "wires": [
+      [
+        "ui_text_acc"
+      ],
+      [
+        "ui_text_rej"
+      ],
+      [
+        "ui_text_lastrej"
+      ],
+      [
+        "ui_chart_stage"
+      ],
+      [
+        "ui_text_ratio"
+      ]
+    ]
+  },
+  {
+    "id": "note1",
+    "type": "comment",
+    "z": "iotshield_tab",
+    "name": "Read me",
+    "info": "Needs the node-red-dashboard palette. Broker defaults to localhost:1883 (edit 'Local lab broker'). Start the IoTShield gateway first; it publishes to ...verified and ...events. Dashboard: http://127.0.0.1:1880/ui",
+    "x": 110,
+    "y": 20,
+    "wires": []
+  }
+]

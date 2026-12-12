@@ -1,0 +1,79 @@
+timestamp,mode,test_id,attack_type,device_id,counter,expected_decision,expected_reason,actual_decision,result,rejection_reason,stage,control_tested
+2026-11-08T06:09:18Z,protected,C-01,control,device001,1,ACCEPT,,ACCEPT,PASS,,accepted,Control: a valid protected message passes every check and is forwarded.
+2026-11-08T06:09:18Z,baseline,C-01,control,device001,1,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,C-02,control,device001,2,ACCEPT,,ACCEPT,PASS,,accepted,Control: the next valid message (counter + 1) is also accepted.
+2026-11-08T06:09:18Z,baseline,C-02,control,device001,2,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-01,spoofing,device001,3,REJECT,jwt.missing_token,REJECT,PASS,jwt.missing_token,jwt,JWT authentication: a message with no device token is refused.
+2026-11-08T06:09:18Z,baseline,SP-01,spoofing,device001,3,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-02,spoofing,device001,4,REJECT,jwt.invalid_signature,REJECT,PASS,jwt.invalid_signature,jwt,JWT signature: a token signed with a key the gateway does not trust is refused.
+2026-11-08T06:09:18Z,baseline,SP-02,spoofing,device001,4,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-03,spoofing,device001,5,REJECT,jwt.device_mismatch,REJECT,PASS,jwt.device_mismatch,jwt,"Identity binding: a genuine token issued to device002 cannot be used to speak as device001, even though the HMAC is valid."
+2026-11-08T06:09:18Z,baseline,SP-03,spoofing,device001,5,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-04,spoofing,device001,6,REJECT,jwt.expired_token,REJECT,PASS,jwt.expired_token,jwt,Token expiry: a correctly signed token past its exp time is refused.
+2026-11-08T06:09:18Z,baseline,SP-04,spoofing,device001,6,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-05,spoofing,device001,7,REJECT,jwt.malformed_token,REJECT,PASS,jwt.malformed_token,jwt,Token parsing: a malformed token string is refused without crashing the gateway.
+2026-11-08T06:09:18Z,baseline,SP-05,spoofing,device001,7,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-06,spoofing,device001,8,REJECT,hmac.missing_hmac,REJECT,PASS,hmac.missing_hmac,hmac,HMAC presence: a valid token alone is not enough; the integrity signature is mandatory.
+2026-11-08T06:09:18Z,baseline,SP-06,spoofing,device001,8,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-07,spoofing,device001,9,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,HMAC key: a signature made with the wrong key is refused even when the JWT is valid.
+2026-11-08T06:09:18Z,baseline,SP-07,spoofing,device001,9,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,SP-08,spoofing,device001,10,REJECT,jwt.invalid_algorithm,REJECT,PASS,jwt.invalid_algorithm,jwt,Algorithm pinning: an unsigned token (alg=none) is refused; only HS256 is accepted.
+2026-11-08T06:09:18Z,baseline,SP-08,spoofing,device001,10,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-01,tampering,device001,11,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,Integrity: changing the temperature after signing invalidates the HMAC.
+2026-11-08T06:09:18Z,baseline,TM-01,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-02,tampering,device001,11,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,Integrity: changing the humidity after signing invalidates the HMAC.
+2026-11-08T06:09:18Z,baseline,TM-02,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-03,tampering,device001,111,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,Integrity: raising the counter (to desynchronise the gateway) invalidates the HMAC.
+2026-11-08T06:09:18Z,baseline,TM-03,tampering,device001,111,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-04,tampering,device001,11,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,Integrity: changing the timestamp invalidates the HMAC.
+2026-11-08T06:09:18Z,baseline,TM-04,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-05,tampering,device002,11,REJECT,jwt.device_mismatch,REJECT,PASS,jwt.device_mismatch,jwt,Defence in depth: re-labelling the message as device002 is caught by the JWT identity binding before the HMAC is even checked.
+2026-11-08T06:09:18Z,baseline,TM-05,tampering,device002,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-06,tampering,device001,11,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,The HMAC covers the JWT: swapping in another valid token for the same device is detected.
+2026-11-08T06:09:18Z,baseline,TM-06,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-07,tampering,device001,11,REJECT,hmac.invalid_signature,REJECT,PASS,hmac.invalid_signature,hmac,Integrity: a single altered character in the signature is refused.
+2026-11-08T06:09:18Z,baseline,TM-07,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-08,tampering,device001,11,REJECT,schema.unexpected_fields,REJECT,PASS,schema.unexpected_fields,schema,Strict schema: an injected extra field is refused (and would also break the HMAC).
+2026-11-08T06:09:18Z,baseline,TM-08,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,TM-09,tampering,device001,11,ACCEPT,,ACCEPT,PASS,,accepted,"State safety: the untouched original is still accepted, proving that rejected tampered copies never advanced the counter."
+2026-11-08T06:09:18Z,baseline,TM-09,tampering,device001,11,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-01,replay,device001,13,ACCEPT,,ACCEPT,PASS,,accepted,"Baseline for the replay tests: a fresh, valid message is accepted."
+2026-11-08T06:09:18Z,baseline,RP-01,replay,device001,13,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-02,replay,device001,13,REJECT,replay.duplicate_counter,REJECT,PASS,replay.duplicate_counter,replay,Replay protection: the exact same message (valid JWT and HMAC) is refused because its counter was already accepted.
+2026-11-08T06:09:18Z,baseline,RP-02,replay,device001,13,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-03,replay,device001,15,ACCEPT,,ACCEPT,PASS,,accepted,A newer message is accepted and moves the stored counter forward.
+2026-11-08T06:09:18Z,baseline,RP-03,replay,device001,15,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-04,replay,device001,14,REJECT,replay.counter_out_of_order,REJECT,PASS,replay.counter_out_of_order,replay,Replay protection: a validly signed message with an OLDER counter is refused.
+2026-11-08T06:09:18Z,baseline,RP-04,replay,device001,14,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-05,replay,device001,16,REJECT,jwt.expired_token,REJECT,PASS,jwt.expired_token,jwt,Second line of defence: a captured message replayed after its token lifetime is refused by JWT expiry.
+2026-11-08T06:09:18Z,baseline,RP-05,replay,device001,16,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-06,replay,device001,,REJECT,replay.invalid_counter_type,REJECT,PASS,replay.invalid_counter_type,replay,Counter validation: a text counter is refused even though it is correctly signed.
+2026-11-08T06:09:18Z,baseline,RP-06,replay,device001,,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-07,replay,device001,,REJECT,replay.invalid_counter_type,REJECT,PASS,replay.invalid_counter_type,replay,"Counter validation: a Boolean counter (bool is an int in Python, so it is rejected explicitly) is refused even though it is correctly signed."
+2026-11-08T06:09:18Z,baseline,RP-07,replay,device001,,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-08,replay,device001,,REJECT,replay.invalid_counter_type,REJECT,PASS,replay.invalid_counter_type,replay,Counter validation: a floating-point counter is refused even though it is correctly signed.
+2026-11-08T06:09:18Z,baseline,RP-08,replay,device001,,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-09,replay,device001,0,REJECT,replay.invalid_counter_value,REJECT,PASS,replay.invalid_counter_value,replay,Counter validation: a counter below the minimum of 1 is refused even though it is correctly signed.
+2026-11-08T06:09:18Z,baseline,RP-09,replay,device001,0,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,RP-10,replay,device001,-3,REJECT,replay.invalid_counter_value,REJECT,PASS,replay.invalid_counter_value,replay,Counter validation: a negative counter is refused even though it is correctly signed.
+2026-11-08T06:09:18Z,baseline,RP-10,replay,device001,-3,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-01,malformed_input,,,REJECT,schema.invalid_json,REJECT,PASS,schema.invalid_json,schema,Parsing: non-JSON bytes are refused.
+2026-11-08T06:09:18Z,baseline,MF-01,malformed_input,,,,,REJECT,OBSERVED,baseline.unparseable,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-02,malformed_input,,,REJECT,schema.invalid_encoding,REJECT,PASS,schema.invalid_encoding,schema,Decoding: invalid UTF-8 is refused.
+2026-11-08T06:09:18Z,baseline,MF-02,malformed_input,,,,,REJECT,OBSERVED,baseline.unparseable,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-03,malformed_input,,,REJECT,schema.not_json_object,REJECT,PASS,schema.not_json_object,schema,Structure: JSON that is not an object is refused.
+2026-11-08T06:09:18Z,baseline,MF-03,malformed_input,,,,,REJECT,OBSERVED,baseline.unparseable,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-04,malformed_input,device001,17,REJECT,schema.missing_fields,REJECT,PASS,schema.missing_fields,schema,Schema: a message missing a required field is refused.
+2026-11-08T06:09:18Z,baseline,MF-04,malformed_input,device001,17,,,REJECT,OBSERVED,baseline.missing_sensor_values,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-05,malformed_input,device001,18,REJECT,schema.invalid_field_type,REJECT,PASS,schema.invalid_field_type,schema,Schema: a sensor value of the wrong type is refused.
+2026-11-08T06:09:18Z,baseline,MF-05,malformed_input,device001,18,,,REJECT,OBSERVED,baseline.missing_sensor_values,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-06,malformed_input,,,REJECT,schema.invalid_json,REJECT,PASS,schema.invalid_json,schema,Parsing: the non-standard NaN literal is refused instead of becoming a float.
+2026-11-08T06:09:18Z,baseline,MF-06,malformed_input,device001,22,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-07,malformed_input,device001,19,REJECT,schema.value_out_of_range,REJECT,PASS,schema.value_out_of_range,schema,Range check: an implausible sensor value is refused.
+2026-11-08T06:09:18Z,baseline,MF-07,malformed_input,device001,19,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-08,malformed_input,,,REJECT,schema.payload_too_large,REJECT,PASS,schema.payload_too_large,schema,Size limit: an oversized payload is refused before parsing.
+2026-11-08T06:09:18Z,baseline,MF-08,malformed_input,device001,21,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-09,malformed_input,,20,REJECT,schema.invalid_device_id,REJECT,PASS,schema.invalid_device_id,schema,Input hygiene: a device id with a newline (log-injection attempt) is refused.
+2026-11-08T06:09:18Z,baseline,MF-09,malformed_input,device001?FAKE LOG LINE,20,,,ACCEPT,OBSERVED,,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."
+2026-11-08T06:09:18Z,protected,MF-10,malformed_input,,,REJECT,schema.invalid_json,REJECT,PASS,schema.invalid_json,schema,Parsing: an empty payload is refused.
+2026-11-08T06:09:18Z,baseline,MF-10,malformed_input,,,,,REJECT,OBSERVED,baseline.unparseable,baseline,"Unprotected receiver model: no JWT, HMAC or counter checks."

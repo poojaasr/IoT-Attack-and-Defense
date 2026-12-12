@@ -1,0 +1,126 @@
+IoTShield controlled lab - in-process only, no network, throw-away keys
+==============================================================================
+[PASS] C-01   expected=ACCEPT
+       actual  =ACCEPT
+       control : Control: a valid protected message passes every check and is forwarded.
+[PASS] C-02   expected=ACCEPT
+       actual  =ACCEPT
+       control : Control: the next valid message (counter + 1) is also accepted.
+[PASS] SP-01  expected=REJECT (jwt.missing_token)
+       actual  =REJECT (jwt.missing_token)
+       control : JWT authentication: a message with no device token is refused.
+[PASS] SP-02  expected=REJECT (jwt.invalid_signature)
+       actual  =REJECT (jwt.invalid_signature)
+       control : JWT signature: a token signed with a key the gateway does not trust is refused.
+[PASS] SP-03  expected=REJECT (jwt.device_mismatch)
+       actual  =REJECT (jwt.device_mismatch)
+       control : Identity binding: a genuine token issued to device002 cannot be used to speak as device001, even though the HMAC is valid.
+[PASS] SP-04  expected=REJECT (jwt.expired_token)
+       actual  =REJECT (jwt.expired_token)
+       control : Token expiry: a correctly signed token past its exp time is refused.
+[PASS] SP-05  expected=REJECT (jwt.malformed_token)
+       actual  =REJECT (jwt.malformed_token)
+       control : Token parsing: a malformed token string is refused without crashing the gateway.
+[PASS] SP-06  expected=REJECT (hmac.missing_hmac)
+       actual  =REJECT (hmac.missing_hmac)
+       control : HMAC presence: a valid token alone is not enough; the integrity signature is mandatory.
+[PASS] SP-07  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : HMAC key: a signature made with the wrong key is refused even when the JWT is valid.
+[PASS] SP-08  expected=REJECT (jwt.invalid_algorithm)
+       actual  =REJECT (jwt.invalid_algorithm)
+       control : Algorithm pinning: an unsigned token (alg=none) is refused; only HS256 is accepted.
+[PASS] TM-01  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : Integrity: changing the temperature after signing invalidates the HMAC.
+[PASS] TM-02  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : Integrity: changing the humidity after signing invalidates the HMAC.
+[PASS] TM-03  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : Integrity: raising the counter (to desynchronise the gateway) invalidates the HMAC.
+[PASS] TM-04  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : Integrity: changing the timestamp invalidates the HMAC.
+[PASS] TM-05  expected=REJECT (jwt.device_mismatch)
+       actual  =REJECT (jwt.device_mismatch)
+       control : Defence in depth: re-labelling the message as device002 is caught by the JWT identity binding before the HMAC is even checked.
+[PASS] TM-06  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : The HMAC covers the JWT: swapping in another valid token for the same device is detected.
+[PASS] TM-07  expected=REJECT (hmac.invalid_signature)
+       actual  =REJECT (hmac.invalid_signature)
+       control : Integrity: a single altered character in the signature is refused.
+[PASS] TM-08  expected=REJECT (schema.unexpected_fields)
+       actual  =REJECT (schema.unexpected_fields)
+       control : Strict schema: an injected extra field is refused (and would also break the HMAC).
+[PASS] TM-09  expected=ACCEPT
+       actual  =ACCEPT
+       control : State safety: the untouched original is still accepted, proving that rejected tampered copies never advanced the counter.
+[PASS] RP-01  expected=ACCEPT
+       actual  =ACCEPT
+       control : Baseline for the replay tests: a fresh, valid message is accepted.
+[PASS] RP-02  expected=REJECT (replay.duplicate_counter)
+       actual  =REJECT (replay.duplicate_counter)
+       control : Replay protection: the exact same message (valid JWT and HMAC) is refused because its counter was already accepted.
+[PASS] RP-03  expected=ACCEPT
+       actual  =ACCEPT
+       control : A newer message is accepted and moves the stored counter forward.
+[PASS] RP-04  expected=REJECT (replay.counter_out_of_order)
+       actual  =REJECT (replay.counter_out_of_order)
+       control : Replay protection: a validly signed message with an OLDER counter is refused.
+[PASS] RP-05  expected=REJECT (jwt.expired_token)
+       actual  =REJECT (jwt.expired_token)
+       control : Second line of defence: a captured message replayed after its token lifetime is refused by JWT expiry.
+[PASS] RP-06  expected=REJECT (replay.invalid_counter_type)
+       actual  =REJECT (replay.invalid_counter_type)
+       control : Counter validation: a text counter is refused even though it is correctly signed.
+[PASS] RP-07  expected=REJECT (replay.invalid_counter_type)
+       actual  =REJECT (replay.invalid_counter_type)
+       control : Counter validation: a Boolean counter (bool is an int in Python, so it is rejected explicitly) is refused even though it is correctly signed.
+[PASS] RP-08  expected=REJECT (replay.invalid_counter_type)
+       actual  =REJECT (replay.invalid_counter_type)
+       control : Counter validation: a floating-point counter is refused even though it is correctly signed.
+[PASS] RP-09  expected=REJECT (replay.invalid_counter_value)
+       actual  =REJECT (replay.invalid_counter_value)
+       control : Counter validation: a counter below the minimum of 1 is refused even though it is correctly signed.
+[PASS] RP-10  expected=REJECT (replay.invalid_counter_value)
+       actual  =REJECT (replay.invalid_counter_value)
+       control : Counter validation: a negative counter is refused even though it is correctly signed.
+[PASS] MF-01  expected=REJECT (schema.invalid_json)
+       actual  =REJECT (schema.invalid_json)
+       control : Parsing: non-JSON bytes are refused.
+[PASS] MF-02  expected=REJECT (schema.invalid_encoding)
+       actual  =REJECT (schema.invalid_encoding)
+       control : Decoding: invalid UTF-8 is refused.
+[PASS] MF-03  expected=REJECT (schema.not_json_object)
+       actual  =REJECT (schema.not_json_object)
+       control : Structure: JSON that is not an object is refused.
+[PASS] MF-04  expected=REJECT (schema.missing_fields)
+       actual  =REJECT (schema.missing_fields)
+       control : Schema: a message missing a required field is refused.
+[PASS] MF-05  expected=REJECT (schema.invalid_field_type)
+       actual  =REJECT (schema.invalid_field_type)
+       control : Schema: a sensor value of the wrong type is refused.
+[PASS] MF-06  expected=REJECT (schema.invalid_json)
+       actual  =REJECT (schema.invalid_json)
+       control : Parsing: the non-standard NaN literal is refused instead of becoming a float.
+[PASS] MF-07  expected=REJECT (schema.value_out_of_range)
+       actual  =REJECT (schema.value_out_of_range)
+       control : Range check: an implausible sensor value is refused.
+[PASS] MF-08  expected=REJECT (schema.payload_too_large)
+       actual  =REJECT (schema.payload_too_large)
+       control : Size limit: an oversized payload is refused before parsing.
+[PASS] MF-09  expected=REJECT (schema.invalid_device_id)
+       actual  =REJECT (schema.invalid_device_id)
+       control : Input hygiene: a device id with a newline (log-injection attempt) is refused.
+[PASS] MF-10  expected=REJECT (schema.invalid_json)
+       actual  =REJECT (schema.invalid_json)
+       control : Parsing: an empty payload is refused.
+==============================================================================
+Protected gateway: 39/39 scenarios behaved as expected (0 failed).
+Forwarding check: 5 accepted, 5 forwarded to the verified topic -> OK (rejected messages were not forwarded)
+Results: /home/claude/IoTShield/results/attack_results.csv
+Report: /home/claude/IoTShield/results/summary_report.md
+Chart : /home/claude/IoTShield/results/accepted_vs_rejected.png
+39/39 scenarios passed, 0 failed.
