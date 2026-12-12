@@ -129,6 +129,17 @@ Live replay and tamper attempts against the same broker:
 
 Lab run (`py -m attacks.run_lab`): `Protected gateway: 39/39 scenarios behaved as expected`; the generated report (`results/summary_report.md`) shows 5 messages accepted, 34 rejected, and that a modelled unprotected receiver accepts 28 of the same 34 hostile messages while the gateway accepts none.
 
+## Project Screenshots
+
+### 1. Security Gateway Decisions
+![Gateway Security Decisions](Screenshots/gateway-security-decisions.png)
+
+### 2. Verified IoT Telemetry
+![Verified Telemetry](Screenshots/verified-telemetry.png)
+
+### 3. Node-RED Monitoring Dashboard
+![Node-RED Workflow](Screenshots/nodered-workflow.png)
+
 ## Interpreting results
 
 * **PASS** means the gateway's decision *and* reason both equal the expectation for that scenario.
