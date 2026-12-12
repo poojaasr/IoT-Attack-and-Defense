@@ -132,13 +132,13 @@ Lab run (`py -m attacks.run_lab`): `Protected gateway: 39/39 scenarios behaved a
 ## Project Screenshots
 
 ### 1. Security Gateway Decisions
-![Gateway Security Decisions](Screenshots/gateway-security-decisions.png)
+![Gateway Security Decisions](IoT-attack-and-defence/IoTShield/Screenshots/gateway-security-decisions.png)
 
 ### 2. Verified IoT Telemetry
-![Verified Telemetry](Screenshots/verified-telemetry.png)
+![Verified Telemetry](IoT-attack-and-defence/IoTShield/Screenshots/verified-telemetry.png)
 
 ### 3. Node-RED Monitoring Dashboard
-![Node-RED Workflow](Screenshots/nodered-workflow.png)
+![Node-RED Workflow](IoT-attack-and-defence/IoTShield/Screenshots/nodered-workflow.png)
 
 ## Interpreting results
 
