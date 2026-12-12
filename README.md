@@ -54,17 +54,11 @@ IoT-attack-and-defence/
 
 ## Project Screenshots
 
-### 1. Security Gateway Decisions
+### 1. Node-RED Monitoring Dashboard – Workflow
+![Node-RED Workflow](IoT-attack-and-defence/IoTShield/Nodered%20screenshots/nodered01.jpeg)
 
-![Gateway Security Decisions](IoT-attack-and-defence/IoTShield/Screenshots/gateway-security-decisions.png)
-
-### 2. Verified IoT Telemetry
-
-![Verified Telemetry](IoT-attack-and-defence/IoTShield/Screenshots/verified-telemetry.png)
-
-### 3. Node-RED Monitoring Dashboard
-
-![Node-RED Workflow](IoT-attack-and-defence/IoTShield/Screenshots/nodered-workflow.png)
+### 2. Node-RED Monitoring Dashboard – Interface
+![Node-RED Dashboard](IoT-attack-and-defence/IoTShield/Nodered%20screenshots/nodered02.jpeg)
 
 ## Security Mechanisms
 
