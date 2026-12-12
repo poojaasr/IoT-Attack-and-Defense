@@ -47,7 +47,8 @@ IoT-attack-and-defence/
     ├── subscriber/
     ├── tests/
     ├── results/
-    ├── Screenshots/
+    ├── Nodered screenshots
+/
     ├── README.md
     └── requirements.txt
 ```
